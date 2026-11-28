@@ -151,6 +151,11 @@ if [[ $KSU_BRANCH == [sS] ]]; then
     | bash -s "v${NOVA_VER}"
   export KSU_RELEASE_VER="$NOVA_VER"
   export KSU_BUILD_REF="main"
+  # Nova: O=out 内建编译时 $(src) 带相对前缀会让 KSU_KERNEL_DIR 指错，改用 Kbuild 自身目录兜底
+  sed -i '1i KSU_KERNEL_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))' KernelSU/kernel/Kbuild
+  # Nova: uapi 头在仓库根 uapi/，内建编译不在 include 路径内，并进 kernel/include/uapi
+  mkdir -p KernelSU/kernel/include/uapi
+  cp -f KernelSU/uapi/*.h KernelSU/kernel/include/uapi/
 elif [[ $KSU_BRANCH == [yYrR] ]]; then
   echo ">>> 拉取 BakaSU 并设置版本（由于SukiSU长期未维护无法正常编译，且BakaSU兼容sukisu管理器，故SukiSU源码仓库已重定向为bakasu）..."
   curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/main/kernel/setup.sh" | bash -s main
