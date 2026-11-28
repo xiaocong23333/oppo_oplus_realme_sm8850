@@ -278,9 +278,11 @@ jobs:
             echo "ksuver=$KSU_VERSION" >> $GITHUB_OUTPUT
             # Nova: O=out 内建编译时 $(src) 带相对前缀会让 KSU_KERNEL_DIR 指错，改用 Kbuild 自身目录兜底
             sed -i '1i KSU_KERNEL_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))' KernelSU/kernel/Kbuild
-            # Nova: uapi 头在仓库根 uapi/，内建编译不在 include 路径内，并进 kernel/include/uapi
-            mkdir -p KernelSU/kernel/include/uapi
-            cp -f KernelSU/uapi/*.h KernelSU/kernel/include/uapi/
+            # Nova: uapi 头在仓库根 uapi/；kernel/include/uapi 通常已软链过去，缺失时才补齐（幂等）
+            if [ ! -e KernelSU/kernel/include/uapi/app_profile.h ]; then
+              mkdir -p KernelSU/kernel/include/uapi
+              cp -rf KernelSU/uapi/. KernelSU/kernel/include/uapi/ 2>/dev/null || true
+            fi
           elif [[ ${{ github.event.inputs.ksu_type }} == "ksunext" ]]; then
             echo "正在配置KernelSU Next..."
             curl -LSs "https://raw.githubusercontent.com/pershoot/KernelSU-Next/refs/heads/dev-susfs/kernel/setup.sh" | bash -s dev-susfs
