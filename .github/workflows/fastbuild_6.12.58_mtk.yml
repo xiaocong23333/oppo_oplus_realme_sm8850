@@ -359,7 +359,7 @@ jobs:
           cd kernel_workspace
           # susfs4oki 的 50_add_susfs 补丁只改了 fs/Makefile，没提供 Kconfig 定义，
           # 导致 CONFIG_KSU_SUSFS 被当作未知符号丢弃、fs/susfs.o 不编译。
-          if ! grep -q '^config KSU_SUSFS$' ./common/fs/Kconfig; then
+          if [[ "${{ github.event.inputs.ksu_type }}" == "sukisu-nova" ]] && ! grep -qr 'config KSU_SUSFS' ./KernelSU/kernel/Kconfig ./common/fs/Kconfig 2>/dev/null; then
             cat > ./common/fs/Kconfig.susfs <<'SUSFS_KCONFIG'
           config KSU_SUSFS
           	bool "KernelSU SUSFS support"

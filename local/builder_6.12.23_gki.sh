@@ -235,7 +235,7 @@ else
 fi
 
 # susfs4oki 的补丁缺 Kconfig 定义，CONFIG_KSU_SUSFS 会被当作未知符号丢弃
-if ! grep -q '^config KSU_SUSFS$' ./common/fs/Kconfig; then
+if [[ "$KSU_BRANCH" == [sS] ]] && ! grep -qr 'config KSU_SUSFS' ./KernelSU/kernel/Kconfig ./common/fs/Kconfig 2>/dev/null; then
   cat > ./common/fs/Kconfig.susfs <<'SUSFS_KCONFIG'
 config KSU_SUSFS
 	bool "KernelSU SUSFS support"
