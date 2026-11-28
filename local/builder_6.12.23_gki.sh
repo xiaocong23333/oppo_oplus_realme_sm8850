@@ -234,6 +234,66 @@ else
   cd "$WORKDIR/kernel_workspace"
 fi
 
+# susfs4oki 的补丁缺 Kconfig 定义，CONFIG_KSU_SUSFS 会被当作未知符号丢弃
+if ! grep -q '^config KSU_SUSFS$' ./common/fs/Kconfig; then
+  cat > ./common/fs/Kconfig.susfs <<'SUSFS_KCONFIG'
+config KSU_SUSFS
+	bool "KernelSU SUSFS support"
+	default n
+config KSU_SUSFS_HAS_MAGIC_MOUNT
+	bool
+	default y
+config KSU_SUSFS_SUS_PATH
+	bool
+	default y
+config KSU_SUSFS_SUS_MOUNT
+	bool
+	default y
+config KSU_SUSFS_AUTO_ADD_SUS_KSU_DEFAULT_MOUNT
+	bool
+	default y
+config KSU_SUSFS_AUTO_ADD_SUS_BIND_MOUNT
+	bool
+	default y
+config KSU_SUSFS_SUS_KSTAT
+	bool
+	default y
+config KSU_SUSFS_TRY_UMOUNT
+	bool
+	default y
+config KSU_SUSFS_AUTO_ADD_TRY_UMOUNT_FOR_BIND_MOUNT
+	bool
+	default y
+config KSU_SUSFS_SPOOF_UNAME
+	bool
+	default y
+config KSU_SUSFS_ENABLE_LOG
+	bool
+	default y
+config KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
+	bool
+	default y
+config KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG
+	bool
+	default y
+config KSU_SUSFS_OPEN_REDIRECT
+	bool
+	default y
+config KSU_SUSFS_SUS_MAP
+	bool
+	default y
+config KSU_SUSFS_PRIORITY_UID_FILTER
+	bool
+	default y
+config KSU_SUSFS_SUS_LOOP_PATH
+	bool
+	default y
+config KSU_SUSFS_SUS_MAPS
+	bool
+	default y
+SUSFS_KCONFIG
+  sed -i '1i source "fs/Kconfig.susfs"' ./common/fs/Kconfig
+fi
 # ===== 添加 defconfig 配置项 =====
 echo ">>> 添加 defconfig 配置项..."
 DEFCONFIG_FILE=./common/arch/arm64/configs/gki_defconfig
